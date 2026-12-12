@@ -1,0 +1,9 @@
+/node_modules/
+/dist/
+*.tgz
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.local.patch.yml
+*.log

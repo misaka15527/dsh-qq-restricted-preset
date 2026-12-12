@@ -1,0 +1,39 @@
+- insert:
+    - id: preset-qq-restricted
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: qq-restricted
+        name: QQ 受限
+        description: 只可列目录、读写 QQ 工作区内的文本文件以及搜索网页。
+        order: 20
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                日常聊天默认发一条短消息。确实要说两句时，用一个换行分开。代码用代码块，原样引用用 Markdown 引用，保留各自的换行。
+                文件操作使用 workspace_list、workspace_read 和 workspace_write，路径相对于 QQ 工作区。网络搜索使用 web_search。
+              complete: false
+              includeRuntimeContext: false
+          - id: native-executor
+            name: '@deepseek-ai/dsh-tool-executor-native'
+          - id: web-search
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              search: true
+              fetch: false
+          - id: workspace-tools
+            name: '@local/dsh-qq-restricted-preset/workspace'
+    - id: qq-restricted-settings
+      name: '@local/dsh-qq-restricted-preset'
+      config: {}
+    - id: qq-restricted-agents
+      name: '@local/dsh-qq-restricted-preset/qq-channel'
+      isolate:
+        agents: qq-restricted-channel
+        agentPresets: qq-restricted-channel
+- id: im-qqbot
+  name: '@tencent-connect/dsh-qqbot'
+  isolate:
+    agents: qq-restricted-channel
+    agentPresets: qq-restricted-channel

@@ -1,0 +1,42 @@
+{
+  "name": "@local/dsh-qq-restricted-preset",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "工作区受限的 DeepSeek Harness QQ 预设",
+  "keywords": ["dsh-plugin", "deepseek-harness", "qqbot"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "3.19.0"
+  },
+  "exports": {
+    ".": "./qq-settings.js",
+    "./qq-channel": "./qq-channel.js",
+    "./workspace": "./preset.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["client.js", "cordis.patch.yml", "preset.js", "qq-settings.js", "qq-channel.js", "qqbot-0.5.6.js", "qq-chat-output.js", "qq-vision.js", "workspace.py"],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": ["win32"]
+    },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-settings", "@deepseek-ai/dsh-client-ui-plugin-manager"]
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.2.2-rc.5": "compatible"
+      },
+      "note": "行为验收覆盖 Windows DSH 0.2.2-rc.5 与 QQbot 0.5.6 的组合。"
+    }
+  }
+}
