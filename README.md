@@ -5,20 +5,20 @@
 | 项目 | 已验证版本 |
 | --- | --- |
 | 操作系统 | Windows |
-| DeepSeek Harness | `0.2.2-rc.5` |
+| DeepSeek Harness | `0.3.0-alpha.1` |
 | `@tencent-connect/dsh-qqbot` | `0.5.6` |
 | Python | `3.13` |
 
 ## 安装
 
-建议使用专用 QQ profile。安装前先关闭该 profile，避免在配置完成前连接已绑定的机器人。先装 QQbot，再安装 Releases 中的 `local-dsh-qq-restricted-preset-0.1.0.tgz`。DSH 按 bundle 顺序应用配置。
+建议使用专用 QQ profile。安装前先关闭该 profile，避免在配置完成前连接已绑定的机器人。先装 QQbot，再安装 Releases 中的 `local-dsh-qq-restricted-preset-0.1.1.tgz`。DSH 按 bundle 顺序应用配置。
 
 ```powershell
 dsh plugin --profile qqbot add @tencent-connect/dsh-qqbot@0.5.6
-dsh plugin --profile qqbot add 'C:\Downloads\local-dsh-qq-restricted-preset-0.1.0.tgz'
+dsh plugin --profile qqbot add 'C:\Downloads\local-dsh-qq-restricted-preset-0.1.1.tgz'
 ```
 
-使用桌面插件管理器时，在同一 profile 中按同样顺序操作。将下载地址换成归档在本机的绝对路径。已有同名本地包时，先备份配置并关闭 profile，再用 DSH 插件管理器卸下旧包。
+使用桌面插件管理器时，在同一 profile 中按同样顺序操作。将下载地址换成归档在本机的绝对路径。从旧版升级时，备份配置后可在同一 profile 中安装新归档，替换同名包。
 
 ## 配置
 
@@ -58,6 +58,8 @@ dsh plugin --profile qqbot add 'C:\Downloads\local-dsh-qq-restricted-preset-0.1.
 配套插件会拦截单独出现的沉默标记。没有固定的发言间隔。图片桥接默认关闭，需要支持图片输入的模型和匹配的 QQbot 配置，可在表单中开启 `bridgeInboundImages`。
 
 ## 隔离和升级
+
+`0.1.1` 采用 DSH 0.3 的工具注册表。网页搜索仅在所选模型路由可用时出现，工作区内的三个文件工具仍需全部就绪。使用 DSH `0.2.2-rc.5` 时请使用插件 `0.1.0`。
 
 本插件限制 QQ 模型可见和可调用的工具。工作区文件通过 Windows 文件句柄相对打开，拒绝越界路径、重解析点和多硬链接文件。DSH 宿主、QQ 网关及其账号数据继续由各自的插件管理。
 

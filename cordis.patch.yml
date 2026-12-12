@@ -15,8 +15,8 @@
                 文件操作使用 workspace_list、workspace_read 和 workspace_write，路径相对于 QQ 工作区。网络搜索使用 web_search。
               complete: false
               includeRuntimeContext: false
-          - id: native-executor
-            name: '@deepseek-ai/dsh-tool-executor-native'
+          - id: tool-registry-native
+            name: '@deepseek-ai/dsh-tool-registry-native'
           - id: web-search
             name: '@deepseek-ai/dsh-tool-web'
             config:

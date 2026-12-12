@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 export const name = 'qq-restricted-workspace'
 export const inject = ['tools', 'workingDirectory']
+export const cordisRoot = Symbol.for('cordis.root')
 
 const helper = fileURLToPath(new URL('./workspace.py', import.meta.url))
 const limit = 1024 * 1024
@@ -12,7 +13,8 @@ const operations = {
   workspace_read: ['read', '读取工作区内的 UTF-8 文本文件（最大 1 MiB）。'],
   workspace_write: ['write', '创建或替换工作区内一个 UTF-8 文本文件（最大 1 MiB，父目录必须存在）。'],
 }
-const allowed = [...Object.keys(operations), 'web_search']
+const workspaceTools = Object.keys(operations)
+const allowed = [...workspaceTools, 'web_search']
 const denial = '此 QQ 预设只允许在指定工作区内操作文本文件和搜索网页。'
 const policies = new WeakMap()
 const workspaces = new WeakMap()
@@ -93,7 +95,7 @@ export function apply(ctx) {
   if (process.platform !== 'win32') throw new Error('QQ 受限预设需要 Windows。')
   const getWorkspace = agent => {
     if (!agent) return
-    const workspace = workspaces.get(ctx.root)?.()
+    const workspace = workspaces.get(ctx[cordisRoot])?.()
     if (workspace &&
         sameWorkspaceDirectory(agent.session.header.cwd, workspace.root) &&
         sameWorkspaceDirectory(ctx.workingDirectory.get(agent.session), workspace.root)) return workspace
@@ -105,8 +107,14 @@ export function apply(ctx) {
   })
   let operational = true
   const hasExpectedTools = agent => {
-    const names = ctx.tools.definitions(agent).map(tool => tool.name)
-    return names.length === allowed.length && names.every(tool => allowed.includes(tool))
+    try {
+      // The Web tool is exposed only when the agent's selected model route supports search.
+      const names = ctx.tools.getAll(agent).map(tool => tool.name)
+      return workspaceTools.every(tool => names.includes(tool)) &&
+        names.every(tool => allowed.includes(tool))
+    } catch {
+      return false
+    }
   }
 
   for (const [tool, [operation, description]] of Object.entries(operations)) {
@@ -144,7 +152,9 @@ export function apply(ctx) {
 
   ctx.on('agent/created', ({ agent }) => {
     if (!getWorkspace(agent)) throw new Error(denial)
-    agent.ctx.tools.restrict({ allow: allowed })
+    const tools = agent.ctx.get('tools')
+    if (!tools) throw new Error(denial)
+    tools.restrict({ allow: allowed })
     active.add(agent)
     const policy = () => operational && active.has(agent) && getWorkspace(agent) !== undefined && hasExpectedTools(agent)
     policies.set(agent, policy)

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { bindWorkspace, hasRestrictedToolPolicy, resolveWorkspaceConfig, sameWorkspaceDirectory } from './preset.js'
+import { bindWorkspace, cordisRoot, hasRestrictedToolPolicy, resolveWorkspaceConfig, sameWorkspaceDirectory } from './preset.js'
 import { installChatSplit } from './qq-chat-output.js'
 import { installQqVision } from './qq-vision.js'
 
@@ -123,7 +123,7 @@ async function enableQqEnhancements(ctx, settings, readQqConfig, readWorkspace, 
     }
   }, 'QQ chat message splitting')
   try {
-    const attachments = ctx.root.get('attachments')
+    const attachments = ctx[cordisRoot].get('attachments')
     if (attachments === undefined) throw blocked()
     const root = await adapter.mediaRoot()
     installQqVision(ctx, QQBot, {
@@ -168,7 +168,7 @@ export async function apply(ctx) {
   const deadline = Date.now() + 5000
   let presets
   for (;;) {
-    presets = ctx.root.get('agentPresets')
+    presets = ctx[cordisRoot].get('agentPresets')
     if (presets === undefined) {
       if (Date.now() >= deadline) throw blocked()
       await delay(50)
@@ -193,7 +193,7 @@ export async function apply(ctx) {
     throw new Error('QQ 渠道包版本已变化，需要验证受限接入。')
   }
   const packageDir = dirname(manifestPath)
-  const agents = ctx.root.get('agents')
+  const agents = ctx[cordisRoot].get('agents')
   if (agents === undefined) throw blocked()
   const { connect } = await import('./qqbot-0.5.6.js')
   const adapter = await connect(packageDir, ctx.sessionPersistence, presetId)
@@ -212,7 +212,7 @@ export async function apply(ctx) {
   }
   if (readWorkspace()) await prepare()
   await enableQqEnhancements(ctx, settings, readQqConfig, readWorkspace, adapter, packageDir)
-  ctx.effect(() => bindWorkspace(ctx.root, readWorkspace))
+  ctx.effect(() => bindWorkspace(ctx[cordisRoot], readWorkspace))
   ctx.on('llm/stream', (request, next) => {
     const system = request.messages.find(message => message.role === 'system')
     if (request.purpose !== undefined || request.sessionId === undefined ||
